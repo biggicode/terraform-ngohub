@@ -1,6 +1,10 @@
 locals {
   isProduction = var.environment == "production"
 
+  # NGO Hub own login + OIDC provider (T1). Staging only, and only once switched on: the onghub image and
+  # the Amplify branch must already contain the feature. Off = exactly the current setup.
+  ngohub_own_auth = !local.isProduction && var.ngohub_own_auth_enabled
+
   namespace  = "ngohub-${var.environment}"
   env_suffix = local.isProduction ? "" : "-${var.environment}"
 
@@ -27,6 +31,12 @@ locals {
         # staging runs an onghub release tag (v2.1.0-rc.N on develop)
         tag = local.isProduction ? "2.0.3" : "2.1.0-rc.1"
       }
+    }
+
+    # The OIDC issuer (decision 1: id.<root> in production, id-staging.<root> on staging). Served by the
+    # NGO Hub backend; the provider routes only answer for this host (OIDC_ISSUER_HOST).
+    oidc = {
+      domain = "id${local.env_suffix}.${var.root_domain}"
     }
 
     frontend = {
