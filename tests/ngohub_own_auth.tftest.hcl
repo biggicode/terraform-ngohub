@@ -1,9 +1,9 @@
 # Plans the configuration with mocked providers (no AWS access, no state) and checks what the
-# NGO Hub own-login switch (ngohub_own_auth_enabled, T1) does. Run (terraform >= 1.11, e.g. in Docker):
+# NGO Hub own-login switch (ngohub_own_auth_enabled, T1) does. Runs on the same Terraform as the
+# workspace (1.9.8; no override_during, which needs 1.11), e.g. in Docker:
 #   terraform init -backend=false && terraform test
 
 mock_provider "aws" {
-  override_during = plan
 
   mock_resource "aws_acm_certificate" {
     defaults = {
@@ -38,8 +38,7 @@ mock_provider "aws" {
 }
 
 mock_provider "aws" {
-  alias           = "acm"
-  override_during = plan
+  alias = "acm"
   mock_resource "aws_acm_certificate" {
     defaults = {
       arn = "arn:aws:acm:eu-west-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
@@ -51,12 +50,10 @@ mock_provider "aws" {
 }
 
 mock_provider "archive" {
-  override_during = plan
 }
 
 override_resource {
-  target          = aws_sesv2_email_identity.main
-  override_during = plan
+  target = aws_sesv2_email_identity.main
   values = {
     arn                     = "arn:aws:ses:eu-west-1:123456789012:identity/ngohub.test"
     email_identity          = "ngohub.test"
@@ -65,27 +62,23 @@ override_resource {
 }
 
 override_data {
-  target          = data.aws_iam_policy_document.ngohub_s3_private_policy
-  override_during = plan
-  values          = { json = "{}" }
+  target = data.aws_iam_policy_document.ngohub_s3_private_policy
+  values = { json = "{}" }
 }
 
 override_data {
-  target          = data.aws_iam_policy_document.ngohub_s3_public_policy
-  override_during = plan
-  values          = { json = "{}" }
+  target = data.aws_iam_policy_document.ngohub_s3_public_policy
+  values = { json = "{}" }
 }
 
 override_data {
-  target          = data.aws_iam_policy_document.vic_s3_private_policy
-  override_during = plan
-  values          = { json = "{}" }
+  target = data.aws_iam_policy_document.vic_s3_private_policy
+  values = { json = "{}" }
 }
 
 override_data {
-  target          = data.aws_iam_policy_document.vic_s3_public_policy
-  override_during = plan
-  values          = { json = "{}" }
+  target = data.aws_iam_policy_document.vic_s3_public_policy
+  values = { json = "{}" }
 }
 
 variables {
