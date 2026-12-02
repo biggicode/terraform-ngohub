@@ -17,14 +17,26 @@ variable is set to `true` in the staging workspace.
 
 ## 1. Generate the keys
 
-In an onghub checkout (backend, after `npm ci && npm run build`):
+Whoever adds them to the workspace generates them, so they are never sent to anyone. The command
+connects to nothing (no database, no AWS): it only uses Node's crypto and writes a file.
+
+In an onghub checkout (`develop`, Node 22):
 
 ```
+cd backend && npm ci && npm run build
 npm run oidc:generate-keys -- --env staging --out ngohub-staging.auto.tfvars
 ```
 
+Or from the staging image, without a checkout:
+
+```
+docker run --rm -v "$PWD":/out <ecr>/onghub:2.1.0-rc.1 \
+  node dist/commands/oidc-generate-keys.js --env staging --out /out/ngohub-staging.auto.tfvars
+```
+
 The file (mode 0600) holds `ngohub_jwt_private_key`, `ngohub_jwt_public_key`, `ngohub_jwt_key_id`,
-`ngohub_auth_token_key`, `ngohub_oidc_jwks`, `ngohub_oidc_cookie_keys`. Keep it out of git and chat.
+`ngohub_auth_token_key`, `ngohub_oidc_jwks`, `ngohub_oidc_cookie_keys`. Keep it out of git and chat,
+and delete it once the values are in the workspace.
 
 ## 2. Terraform Cloud, staging workspace
 
