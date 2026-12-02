@@ -24,7 +24,8 @@ locals {
       domain = "api${local.env_suffix}.${var.root_domain}"
       image = {
         repo = data.aws_ecr_repository.ngohub_backend.repository_url
-        tag  = "2.0.3"
+        # staging runs an onghub release tag (v2.1.0-rc.N on develop)
+        tag = local.isProduction ? "2.0.3" : "2.1.0-rc.1"
       }
     }
 
