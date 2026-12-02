@@ -76,11 +76,17 @@ Inside the container:
 - Register VIC as a client (needed for "Continue with NGO Hub" in VIC; the VIC side is a separate
   change):
   ```
-  npm run oidc:register-client -- --client-id vic \
+  npm run oidc:register-client -- --client-id vic --first-party \
+    --application-id <VIC's id in the application table> \
+    --scopes "openid email profile organization" \
     --redirect-uri https://vic-staging.<root>/login/ngohub/callback \
-    --first-party --application-id <VIC's id in the application table>
+    --redirect-uri http://localhost:5173/login/ngohub/callback
   ```
-  It prints the client secret once; it goes to VIC's staging settings.
+  `--scopes` is required: without it the client only gets `openid email profile`, and VIC (which
+  asks for `organization`) fails with `invalid_scope`. The localhost redirect is for VIC's local
+  development and works only on staging (`OIDC_ALLOW_LOCALHOST_REDIRECTS`). With `--application-id`
+  the login email says "în VIC prin NGO Hub". It prints the client secret once; it goes to VIC's
+  staging settings.
 
 ## Rollback
 
